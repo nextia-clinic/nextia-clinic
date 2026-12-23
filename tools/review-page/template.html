@@ -1,0 +1,305 @@
+<title>__PAGE_TITLE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one narrow reading column; a sticky bar carries the reviewer's name and progress; each requirement is a card with its own decision. */
+:root {
+  --bg: #f3f6f7; --surface: #ffffff; --ink: #13232a; --muted: #586a72; --line: #d7e0e3;
+  --accent: #0a6c76; --accent-ink: #ffffff; --accent-soft: #e2f0f1;
+  --ok: #1c7543; --ok-soft: #e3f3e8; --warn: #9a5b00; --warn-soft: #fbf0dc;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d1518; --surface: #152126; --ink: #e2ebee; --muted: #93a5ac; --line: #263840;
+  --accent: #52c2cb; --accent-ink: #062126; --accent-soft: #15343a;
+  --ok: #62cf8f; --ok-soft: #143323; --warn: #f0b45a; --warn-soft: #3a2a10; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0d1518; --surface: #152126; --ink: #e2ebee; --muted: #93a5ac; --line: #263840;
+  --accent: #52c2cb; --accent-ink: #062126; --accent-soft: #15343a;
+  --ok: #62cf8f; --ok-soft: #143323; --warn: #f0b45a; --warn-soft: #3a2a10; color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 400 1rem/1.55 var(--f-body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 44rem; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+header.top { padding-block: 1.75rem 1rem; }
+.eyebrow { font: 500 .75rem/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+h1 { font: 600 clamp(1.5rem, 5vw, 2rem)/1.15 var(--f-display); margin: .5rem 0 .5rem; text-wrap: balance; }
+.lede { color: var(--muted); margin: 0; max-width: 36rem; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; padding-block: .65rem; }
+.who { display: flex; align-items: center; gap: .5rem; flex: 1 1 16rem; min-width: 0; }
+.who label { font-size: .85rem; color: var(--muted); white-space: nowrap; }
+.who input { flex: 1; min-width: 0; font: inherit; padding: .45rem .6rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+.progress { font: 500 .85rem/1.2 var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.progress b { color: var(--ink); font-weight: 500; }
+.meter { flex-basis: 100%; height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .3s; }
+
+.notice { margin: 1rem 0 0; padding: .7rem .85rem; border-radius: 6px; font-size: .9rem; background: var(--warn-soft); color: var(--ink); border: 1px solid var(--line); }
+.notice[data-tone="info"] { background: var(--accent-soft); }
+
+main { padding-block: .5rem 4rem; }
+section.group { margin-top: 2rem; }
+section.group > h2 { font: 600 1.15rem/1.3 var(--f-display); margin: 0 0 .75rem; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+section.group > h2 small { font: 500 .75rem var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.cards { display: grid; gap: .75rem; }
+
+.req { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; display: grid; gap: .75rem; min-width: 0; }
+.req[data-approved="true"] { border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
+.req-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.req-id { font: 500 .72rem/1 var(--f-mono); color: var(--muted); letter-spacing: .02em; }
+.pill { font: 500 .75rem/1 var(--f-body); padding: .3rem .55rem; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+.pill[data-on="true"] { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.req-text { margin: 0; overflow-wrap: anywhere; }
+.req-text code { font: .88em var(--f-mono); background: var(--bg); padding: .05em .3em; border-radius: 4px; }
+
+.controls { display: grid; gap: .5rem; }
+.approve { justify-self: start; display: inline-flex; align-items: center; gap: .45rem; font: 600 .95rem var(--f-body); padding: .6rem 1rem; min-height: 44px; border-radius: 6px; border: 1.5px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
+.approve:hover { background: var(--accent-soft); }
+.approve[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: var(--surface); }
+.approve svg { width: 1rem; height: 1rem; }
+.controls label { font-size: .85rem; color: var(--muted); }
+textarea { width: 100%; min-height: 4.5rem; resize: vertical; font: inherit; font-size: .95rem; padding: .55rem .65rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+.row { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.save { font: 500 .9rem var(--f-body); padding: .5rem .9rem; min-height: 40px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.save:not(:disabled):hover { border-color: var(--accent); color: var(--accent); }
+.status { font-size: .82rem; color: var(--muted); }
+.status[data-tone="bad"] { color: var(--warn); }
+button:disabled, textarea:disabled, input:disabled { opacity: .55; cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.others { list-style: none; margin: 0; padding: .75rem 0 0; border-top: 1px dashed var(--line); display: grid; gap: .5rem; }
+.others:empty { display: none; }
+.others li { font-size: .9rem; display: grid; gap: .15rem; min-width: 0; }
+.others .by { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; font-weight: 500; }
+.others .tag { font: 500 .7rem/1 var(--f-mono); color: var(--ok); text-transform: uppercase; letter-spacing: .05em; }
+.others .said { color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+footer { color: var(--muted); font-size: .8rem; padding-block: 0 2rem; }
+@media (prefers-reduced-motion: reduce) { .meter i { transition: none } }
+</style>
+
+<script type="application/json" id="review-data">__REVIEW_DATA__</script>
+
+<header class="top"><div class="wrap">
+  <div class="eyebrow" id="src"></div>
+  <h1 id="doc-title"></h1>
+  <p class="lede">Approve each requirement you agree with. Leave a comment on anything that should change. Everyone who opens this page sees the same answers.</p>
+  <p class="notice" id="notice" data-tone="info">Connecting to the shared answers…</p>
+</div></header>
+
+<div class="bar"><div class="wrap">
+  <div class="who"><label for="reviewer-name">Your name</label><input id="reviewer-name" autocomplete="name" placeholder="Type your name before answering" maxlength="80"></div>
+  <div class="progress" id="progress"><b>0</b> of 0 approved by you</div>
+  <div class="meter"><i id="meter"></i></div>
+</div></div>
+
+<main><div class="wrap" id="list"></div></main>
+<footer><div class="wrap" id="foot"></div></footer>
+
+<script>
+(() => {
+  const DATA = JSON.parse(document.getElementById("review-data").textContent);
+  const REQS = DATA.requirements;
+  const $ = (s, el = document) => el.querySelector(s);
+  const nameInput = $("#reviewer-name");
+  const notice = $("#notice");
+  const S = { db: null, user: null, uid: null, myExists: false, mine: {}, people: {}, canWrite: false, loaded: false, dirty: new Set() };
+  const NAME_KEY = "review-name";
+
+  $("#src").textContent = "Review · " + DATA.source;
+  $("#doc-title").textContent = DATA.docTitle;
+  $("#foot").textContent = REQS.length + " requirements · built " + DATA.builtAt.slice(0, 10);
+  try { nameInput.value = localStorage.getItem(NAME_KEY) || ""; } catch (e) {}
+
+  function say(text, tone) { notice.hidden = !text; notice.textContent = text || ""; notice.dataset.tone = tone || "warn"; }
+
+  // ---- static cards ----
+  const cards = {};
+  const list = $("#list");
+  for (const sec of DATA.sections) {
+    const group = document.createElement("section");
+    group.className = "group";
+    const h = document.createElement("h2");
+    const t = document.createElement("span"); t.textContent = sec.title;
+    const c = document.createElement("small"); c.dataset.sec = sec.id;
+    h.append(t, c);
+    const box = document.createElement("div"); box.className = "cards";
+    group.append(h, box);
+    list.append(group);
+    for (const r of REQS.filter(x => x.sectionId === sec.id)) {
+      const a = document.createElement("article");
+      a.className = "req"; a.id = "r-" + r.id;
+      a.innerHTML =
+        '<div class="req-head"><span class="req-id"></span><span class="pill"></span></div>' +
+        '<p class="req-text"></p>' +
+        '<div class="controls">' +
+          '<button class="approve" type="button" aria-pressed="false" disabled></button>' +
+          '<label></label><textarea disabled></textarea>' +
+          '<div class="row"><button class="save" type="button" disabled>Save comment</button><span class="status" aria-live="polite"></span></div>' +
+        '</div><ul class="others"></ul>';
+      $(".req-id", a).textContent = r.id;
+      $(".req-text", a).innerHTML = r.html; // built from the repo's own Markdown, escaped at build time
+      const ta = $("textarea", a); ta.id = "c-" + r.id;
+      const lab = $("label", a); lab.htmlFor = ta.id; lab.textContent = "Comment";
+      ta.placeholder = "What should change? (optional)";
+      const approve = $(".approve", a), save = $(".save", a), status = $(".status", a);
+      approve.addEventListener("click", () => toggleApprove(r));
+      save.addEventListener("click", () => saveComment(r));
+      ta.addEventListener("input", () => { S.dirty.add(r.id); save.disabled = !S.canWrite; status.textContent = "Not saved yet"; status.dataset.tone = ""; });
+      cards[r.id] = { el: a, approve, ta, save, status, pill: $(".pill", a), others: $(".others", a) };
+    }
+  }
+
+  const tick = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function render() {
+    let mineApproved = 0;
+    for (const r of REQS) {
+      const c = cards[r.id];
+      const my = S.mine[r.id] || {};
+      const on = !!my.approved;
+      if (on) mineApproved++;
+      c.el.dataset.approved = on;
+      c.approve.setAttribute("aria-pressed", on);
+      c.approve.innerHTML = on ? tick + "<span>Approved</span>" : "<span>Approve</span>";
+      c.approve.disabled = !S.canWrite;
+      c.ta.disabled = !S.canWrite;
+      if (!S.dirty.has(r.id) && document.activeElement !== c.ta) c.ta.value = my.comment || "";
+      if (!S.dirty.has(r.id)) c.save.disabled = true;
+
+      let count = 0;
+      const rows = [];
+      for (const [uid, doc] of Object.entries(S.people)) {
+        const it = (doc.items || {})[r.id];
+        if (!it) continue;
+        if (it.approved) count++;
+        if (uid === S.uid || (!it.approved && !it.comment)) continue;
+        const li = document.createElement("li");
+        const by = document.createElement("div"); by.className = "by";
+        const nm = document.createElement("span"); nm.textContent = doc.name || "Someone";
+        by.append(nm);
+        if (it.approved) { const tg = document.createElement("span"); tg.className = "tag"; tg.textContent = "Approved"; by.append(tg); }
+        li.append(by);
+        if (it.comment) { const said = document.createElement("div"); said.className = "said"; said.textContent = it.comment; li.append(said); }
+        rows.push(li);
+      }
+      c.others.replaceChildren(...rows);
+      c.pill.dataset.on = count > 0;
+      c.pill.textContent = count ? "Approved by " + count : "Not approved yet";
+    }
+    for (const sec of DATA.sections) {
+      const rs = REQS.filter(x => x.sectionId === sec.id);
+      const done = rs.filter(x => (S.mine[x.id] || {}).approved).length;
+      $('small[data-sec="' + sec.id + '"]').textContent = done + "/" + rs.length;
+    }
+    $("#progress").innerHTML = "<b>" + mineApproved + "</b> of " + REQS.length + " approved by you";
+    $("#meter").style.width = (100 * mineApproved / REQS.length) + "%";
+  }
+
+  // ---- writes: one at a time to this viewer's document ----
+  let queue = Promise.resolve();
+  function write(items) {
+    const run = async () => {
+      const ref = S.db.collection("answers").doc(S.uid);
+      const body = { name: reviewerName(), source: DATA.source, updatedAt: new Date().toISOString() };
+      if (items) body.items = items;
+      const attempt = async () => {
+        if (!S.myExists) {
+          const all = Object.assign({}, S.mine);
+          for (const k in items || {}) all[k] = Object.assign({}, all[k], items[k]);
+          await ref.set(Object.assign(body, { items: all }));
+          S.myExists = true;
+        } else await ref.update(body);
+      };
+      try { await attempt(); }
+      catch (e) {
+        if (e && e.code === "unavailable") { await new Promise(r => setTimeout(r, 600 + Math.random() * 800)); await attempt(); }
+        else throw e;
+      }
+    };
+    const p = queue.then(run);
+    queue = p.catch(() => {});
+    return p;
+  }
+  function reviewerName() { return nameInput.value.trim().slice(0, 80); }
+  function needName(c) {
+    if (reviewerName()) return false;
+    c.status.textContent = "Type your name at the top first."; c.status.dataset.tone = "bad";
+    nameInput.focus();
+    return true;
+  }
+  function explain(c, e) {
+    const code = e && e.code;
+    c.status.dataset.tone = "bad";
+    if (code === "invalid_argument") { c.status.textContent = "You can read this page but not answer. Ask the owner for Contributor access."; S.canWrite = false; render(); }
+    else if (code === "quota_exceeded") c.status.textContent = "The answer store is full. Tell the page owner.";
+    else c.status.textContent = "Not saved. Check your connection and try again.";
+  }
+  function stamp(r, extra) { return { [r.id]: Object.assign({ text: r.text, section: r.section, at: new Date().toISOString() }, extra) }; }
+
+  async function toggleApprove(r) {
+    const c = cards[r.id];
+    if (!S.canWrite || needName(c)) return;
+    const next = !(S.mine[r.id] || {}).approved;
+    c.status.textContent = "Saving…"; c.status.dataset.tone = "";
+    try { await write(stamp(r, { approved: next })); c.status.textContent = next ? "Approved" : "Approval removed"; }
+    catch (e) { explain(c, e); }
+  }
+  async function saveComment(r) {
+    const c = cards[r.id];
+    if (!S.canWrite || needName(c)) return;
+    const val = c.ta.value.trim().slice(0, 4000);
+    c.save.disabled = true; c.status.textContent = "Saving…"; c.status.dataset.tone = "";
+    try {
+      await write(stamp(r, { comment: val, approved: !!(S.mine[r.id] || {}).approved }));
+      S.dirty.delete(r.id);
+      c.status.textContent = val ? "Comment saved" : "Comment cleared";
+    } catch (e) { c.save.disabled = false; explain(c, e); }
+  }
+  nameInput.addEventListener("change", () => {
+    try { localStorage.setItem(NAME_KEY, reviewerName()); } catch (e) {}
+    if (S.canWrite && S.myExists && reviewerName()) write(null).catch(() => {});
+  });
+
+  render();
+
+  // ---- connect ----
+  (async () => {
+    const use = window.claude && window.claude.use;
+    if (!use) { say("Open this page on claude.ai to answer."); return; }
+    const [db, user] = await Promise.all([use("db"), use("user")]);
+    if (!db || !user) { say("Sign in to claude.ai to see and give answers."); return; }
+    S.db = db; S.user = user;
+    const me = await user.me();
+    S.uid = me.id;
+    if (!nameInput.value && me.name) nameInput.value = me.name;
+    const may = await user.can("data.write");
+    S.canWrite = !!S.uid && may !== false;
+
+    const timer = setTimeout(() => say(S.loaded ? "The answers may be out of date. Still trying to reach the store." : "Can't reach the shared answers yet. Still trying."), 10000);
+    db.collection("answers").onSnapshot(snap => {
+      const people = {};
+      for (const d of snap.docs) people[d.id] = d.data() || {};
+      S.people = people;
+      S.myExists = S.uid ? !!people[S.uid] : false;
+      S.mine = (S.uid && people[S.uid] && people[S.uid].items) || {};
+      if (!snap.metadata.fromCache) {
+        clearTimeout(timer); S.loaded = true;
+        const n = Object.keys(people).length;
+        if (!S.canWrite) say("You can read the answers but not add your own. Ask the page owner for Contributor access.");
+        else say(n ? n + (n === 1 ? " person has" : " people have") + " answered so far." : "No answers yet. Yours will be the first.", "info");
+      }
+      render();
+    }, err => {
+      clearTimeout(timer);
+      say(err && err.code === "revoked" ? "This page can no longer reach the answers." : "Lost the connection to the shared answers. Reload the page to try again.");
+    });
+  })();
+})();
+</script>
