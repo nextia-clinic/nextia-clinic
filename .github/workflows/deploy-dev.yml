@@ -30,7 +30,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      # npm install (not npm ci): see the note in checks.yml.
+      - run: npm install --no-audit --no-fund
       - name: Deploy to Cloudflare (dev)
         run: npx wrangler deploy
         env:

@@ -21,7 +21,11 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      # npm install (not npm ci): wrangler pulls a vite/rolldown tree with a
+      # per-platform optional binary for every OS. install re-resolves for the
+      # runner's platform and skips the others; ci is strict and would try to
+      # install the non-matching binaries. The committed lockfile still pins.
+      - run: npm install --no-audit --no-fund
       - name: Type check
         run: npm run typecheck
       - name: Tests
