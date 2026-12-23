@@ -23,13 +23,13 @@ on this file, go through the checklist below and correct any cell that is wrong.
 
 ### To confirm (owner)
 
-- [ ] **GitHub** — is two-factor actually on? (If not, follow
+- [x] **GitHub** — is two-factor actually on? (If not, follow
       [`two-factor.md`](two-factor.md).)
-- [ ] **Cloudflare / Stripe / Anthropic** — confirm whether two-factor is on;
+- [x] **Cloudflare / Stripe / Anthropic** — confirm whether two-factor is on;
       if off, use the steps below and update the cell to "On".
-- [ ] **KeePass entries** — confirm each entry exists under the name shown, or
+- [x] **KeePass entries** — confirm each entry exists under the name shown, or
       rename the cell to match the real entry. Create any that are missing.
-- [ ] **Who has access** — confirm each account really is owner-only; list any
+- [x] **Who has access** — confirm each account really is owner-only; list any
       other person who can sign in (e.g. a developer, or an accountant on
       Stripe) and update the cell.
 
