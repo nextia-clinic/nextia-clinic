@@ -1,0 +1,50 @@
+name: Checks
+
+# Runs on every pull request into main. Also callable by other workflows
+# (deploy-dev.yml) so the exact same checks run before a dev deploy.
+# No secrets are used here, so it is safe to run on any pull request.
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # npm install (not npm ci): wrangler pulls a vite/rolldown tree with a
+      # per-platform optional binary for every OS. install re-resolves for the
+      # runner's platform and skips the others; ci is strict and would try to
+      # install the non-matching binaries. The committed lockfile still pins.
+      - run: npm install --no-audit --no-fund
+      - name: Type check
+        run: npm run typecheck
+      - name: Tests
+        run: npm test
+
+  secret-scan:
+    name: secret-scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # gitleaks is an open-source scanner run as a pinned binary inside the
+      # runner. It sends nothing anywhere — it only reads the checked-out files
+      # and fails the check if a secret, key, or credential is found
+      # (CLAUDE.md §1: never commit secrets).
+      - name: Secret scan (gitleaks)
+        run: |
+          set -euo pipefail
+          VERSION=8.30.1
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz" -o gitleaks.tar.gz
+          tar -xzf gitleaks.tar.gz gitleaks
+          ./gitleaks version
+          ./gitleaks dir . --redact --verbose

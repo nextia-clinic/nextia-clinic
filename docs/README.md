@@ -30,6 +30,10 @@ the plan, then the decisions. The rules you must follow on every change live in
     create a Cloudflare API token scoped to Workers, D1, and R2 with an expiry
     date, load it from KeePass into your terminal without it showing on screen,
     verify it, and recover if it leaks.
+  - [`manual-steps/github-secrets.md`](manual-steps/github-secrets.md) —
+    create a separate, limited Cloudflare token for the deploy pipeline, add it
+    (and the account ID) to GitHub Actions secrets, and make the `test` and
+    `secret-scan` checks required on `main`.
   - [`manual-steps/two-factor.md`](manual-steps/two-factor.md) — turn on
     two-factor sign-in for your GitHub account.
 
