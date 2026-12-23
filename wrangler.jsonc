@@ -1,0 +1,25 @@
+{
+  // Cloudflare Workers config for the Nextia Clinic dev environment.
+  // Docs: https://developers.cloudflare.com/workers/wrangler/configuration/
+  // This file is the dev deployment. A separate prod config is a later step and
+  // its own owner decision; nothing here deploys to production.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nextia-clinic-dev",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": true
+  },
+  // Dev database (SQLite on D1). Created with:
+  //   npx wrangler d1 create nextia-clinic-dev
+  // The binding name DB is how the Worker code reaches it (env.DB). No patient
+  // data lives here yet. Region is best-effort North America (ENAM); Canadian
+  // data residency is still an open decision — see docs/decisions.md §7.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nextia-clinic-dev",
+      "database_id": "7985715a-0e29-4506-84e6-507cfadb834e"
+    }
+  ]
+}
